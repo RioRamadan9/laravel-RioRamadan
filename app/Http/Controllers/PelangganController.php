@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
+
 use App\Models\Pelanggan;
 
 use Illuminate\Http\Request;
@@ -10,11 +11,16 @@ class PelangganController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $dataPelanggan = Pelanggan::all();
+        $filterableColumns = ['gender'];
+        $searchableColumns = ['first_name', 'last_name', 'email'];
 
-    // Kirim variabel $dataPelanggan ke view
+        $dataPelanggan = Pelanggan::filter($request, $filterableColumns)
+            ->search($request, $searchableColumns)
+            ->paginate(10)
+            ->withQueryString();
+
         return view('admin.pelanggan.index', compact('dataPelanggan'));
     }
 
@@ -23,7 +29,7 @@ class PelangganController extends Controller
      */
     public function create()
     {
-		return view('admin.pelanggan.create');
+        return view('admin.pelanggan.create');
     }
 
     /**
